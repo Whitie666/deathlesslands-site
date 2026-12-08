@@ -229,6 +229,59 @@ html.dl-cursor a,html.dl-cursor button,html.dl-cursor [role=button],html.dl-curs
 [data-lang-block="sk"]{display:none}
 body.sk [data-lang-block="sk"]{display:block}
 body.sk [data-lang-block="en"]{display:none}
+
+/* ===== v4 (8 Dec): logo fix, glistening titles, living edges, hover shine, flame windows, patch notes pop-up ===== */
+.hero .logo{height:auto;aspect-ratio:900/312}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+/* glistening titles: a bright band sweeps across the gold */
+h1,h2,.doc h1,.timeline h3,.step h3,.feat h3,.pn-note h2,.shot figcaption,.region .cap b{
+ background:linear-gradient(100deg,var(--gold2) 0%,var(--gold) 30%,#fffbe8 45%,var(--cream) 50%,var(--gold) 58%,var(--gold2) 80%,var(--gold) 100%);
+ background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:glisten 7s ease-in-out infinite}
+h2,.doc h1{animation-duration:6s}
+@keyframes glisten{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
+.feat h3 .ico{-webkit-text-fill-color:var(--gold)}
+/* living edges: the purple/gold ring slowly travels round every panel, shot and region card */
+.panel::before{background:conic-gradient(from var(--ang),rgba(255,236,190,.95),rgba(122,63,181,.15) 10%,rgba(122,63,181,.15) 38%,rgba(215,184,255,.95) 50%,rgba(122,63,181,.15) 62%,rgba(122,63,181,.15) 88%,rgba(255,236,190,.95));
+ animation:edgespin 9s linear infinite;opacity:.85}
+.shot::before,.region::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;
+ background:conic-gradient(from var(--ang),rgba(255,236,190,.9),rgba(122,63,181,.1) 14%,rgba(122,63,181,.1) 36%,rgba(215,184,255,.9) 50%,rgba(122,63,181,.1) 64%,rgba(122,63,181,.1) 86%,rgba(255,236,190,.9));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:edgespin 11s linear infinite}
+@keyframes edgespin{to{--ang:360deg}}
+/* flame halo: a flickering purple glow breathes outside every window */
+.panel::after{inset:-22px;background:radial-gradient(closest-side,rgba(150,80,230,.26),rgba(122,63,181,.08) 70%,transparent);filter:blur(12px);animation:flicker 3.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.85;transform:scale(1)}22%{opacity:1;transform:scale(1.012,1.02)}48%{opacity:.7;transform:scale(.998,1.006)}71%{opacity:.95;transform:scale(1.008,1.026)}}
+/* hover shine: light purple glow follows the mouse on content */
+.shine{--mx:-999px;--my:-999px}
+.panel.shine{background:radial-gradient(360px circle at var(--mx) var(--my),rgba(200,150,255,.14),transparent 62%),radial-gradient(120% 120% at 50% 0%,rgba(31,19,40,.96),rgba(23,14,30,.9) 60%,rgba(18,10,24,.6))}
+.shot.shine::after,.region.shine::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(300px circle at var(--mx) var(--my),rgba(210,165,255,.28),transparent 60%);mix-blend-mode:screen;opacity:0;transition:opacity .25s}
+.shot.shine:hover::after,.region.shine:hover::after{opacity:1}
+.panel.shine:hover::before{opacity:1}
+/* patch notes pop-up over the blurred page */
+.pnm{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:4vh 3vw;background:rgba(9,5,13,.45);
+ -webkit-backdrop-filter:blur(12px) saturate(1.1) brightness(.6);backdrop-filter:blur(12px) saturate(1.1) brightness(.6);opacity:0;transition:opacity .35s}
+.pnm.open{opacity:1}
+.pnm[hidden]{display:none}
+.pnm-win{position:relative;width:min(940px,100%);height:min(86vh,1000px);display:flex;flex-direction:column;padding:0!important;transform:translateY(18px) scale(.98);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.pnm.open .pnm-win{transform:none}
+.pnm-flame{position:absolute;inset:-70px;width:calc(100% + 140px);height:calc(100% + 140px);pointer-events:none;z-index:-1}
+.pnm-scroll{overflow:auto;padding:40px clamp(20px,4vw,52px) 34px;border-radius:inherit;scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}
+.pnm-scroll::-webkit-scrollbar{width:8px}.pnm-scroll::-webkit-scrollbar-thumb{border-radius:8px;background:linear-gradient(180deg,var(--gold2),var(--vi))}
+.pnm-scroll h1{font-size:clamp(28px,4vw,40px);margin-bottom:.2em}
+.pnm-scroll p,.pnm-scroll li{color:#d9cfe2}
+.pnm-scroll .meta{color:var(--dim);font-size:15px;border-left:2px solid var(--vi);padding-left:14px;margin:8px 0 18px}
+.pnm-scroll h3{font-size:17px;margin-top:1.3em;color:var(--lav)}
+.pnm-scroll .pn-note ul{list-style:none;padding-left:0}
+.pnm-scroll .pn-note li{position:relative;padding-left:24px;margin:.45em 0}
+.pnm-scroll .pn-note li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#f0dcff,#a35cff 50%,#3d1a5e);box-shadow:0 0 0 1px #c9a35a,0 0 8px rgba(163,92,255,.7)}
+.pnm-x{position:absolute;top:14px;right:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;color:var(--gold);
+ background:radial-gradient(circle at 35% 30%,#3d1a5e,#170e1e);box-shadow:0 0 0 1px rgba(232,199,122,.65),0 0 16px rgba(163,92,255,.55);transition:transform .2s,box-shadow .2s}
+.pnm-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none}
+.pnm-x:hover{transform:rotate(90deg);color:var(--cream);box-shadow:0 0 0 1.5px var(--gold),0 0 24px rgba(200,150,255,.9)}
+body.pnm-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pnm-flame{display:none}h1,h2,.doc h1,.timeline h3,.step h3,.feat h3,.pn-note h2,.shot figcaption,.region .cap b{background-position:30% 0}}
+.pnm-scroll .pn-note h2{font-size:clamp(22px,2.6vw,28px)}
 </style>
 </head>
 <body>
@@ -348,6 +401,72 @@ if (!fine || calm) { cv.remove(); } else {
       grd.addColorStop(0, `rgba(${col},${.9 * p.l})`); grd.addColorStop(1, `rgba(${col},0)`);
       c.fillStyle = grd; c.beginPath(); c.arc(p.x, p.y, r * 3, 0, 6.283); c.fill(); }
     raf = P.length ? requestAnimationFrame(tick) : 0; }
+}
+}
+
+{
+const fine = matchMedia('(pointer:fine)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---- hover shine: light purple glow follows the mouse on panels, screenshots and region cards ---- */
+if (fine) {
+  document.querySelectorAll('.panel,.shot,.region').forEach(el => {
+    el.classList.add('shine');
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '-999px'); el.style.setProperty('--my', '-999px'); });
+  });
+}
+
+/* ---- patch notes pop-up (home page): centred window over the blurred page, X top right, Esc/backdrop close ---- */
+const pnm = document.getElementById('pnm');
+if (pnm) {
+  const win = pnm.querySelector('.pnm-win'), xb = pnm.querySelector('.pnm-x'), sc = pnm.querySelector('.pnm-scroll');
+  const fc = pnm.querySelector('.pnm-flame'), fx = fc.getContext('2d');
+  let last = null, fr = 0, F = [];
+  const open = () => { if (!pnm.hidden) return; last = document.activeElement; pnm.hidden = false; document.body.classList.add('pnm-lock');
+    sc.scrollTop = 0; requestAnimationFrame(() => pnm.classList.add('open')); xb.focus({ preventScroll: true });
+    if (location.hash !== '#patchnotes') history.replaceState(null, '', '#patchnotes'); if (!calm) startFlame(); };
+  const close = () => { if (pnm.hidden) return; pnm.classList.remove('open'); document.body.classList.remove('pnm-lock');
+    cancelAnimationFrame(fr); fr = 0; F = [];
+    if (location.hash === '#patchnotes') history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => { pnm.hidden = true; }, 330); if (last && last.focus) last.focus({ preventScroll: true }); };
+  document.querySelectorAll('a[href="patchnotes.html"],a[href="#patchnotes"],[data-pn]').forEach(a =>
+    a.addEventListener('click', e => { e.preventDefault(); open(); }));
+  xb.addEventListener('click', close);
+  pnm.addEventListener('mousedown', e => { if (e.target === pnm) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pnm.hidden) close(); });
+  if (location.hash === '#patchnotes') open();
+  /* purple flames licking out of the window edges (canvas around the window, only while open) */
+  function startFlame() {
+    const pad = 70; let W = 0, H = 0, dpr = 1;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = win.clientWidth + pad * 2; H = win.clientHeight + pad * 2;
+      fc.width = W * dpr; fc.height = H * dpr; fx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener('resize', size);
+    const R = 28;
+    const spawn = () => { /* a point on the rounded-rect edge, with its outward normal */
+      const w = W - pad * 2, h = H - pad * 2, per = 2 * (w + h), t = Math.random() * per; let x, y, nx, ny;
+      if (t < w) { x = t; y = 0; nx = 0; ny = -1; } else if (t < w + h) { x = w; y = t - w; nx = 1; ny = 0; }
+      else if (t < 2 * w + h) { x = w - (t - w - h); y = h; nx = 0; ny = 1; } else { x = 0; y = h - (t - 2 * w - h); nx = -1; ny = 0; }
+      x = Math.min(w - R * .3, Math.max(R * .3, x)); y = Math.min(h - R * .3, Math.max(R * .3, y));
+      const up = ny < 0 ? 1.6 : ny > 0 ? .5 : 1; /* flames rise: taller on top */
+      F.push({ x: x + pad, y: y + pad, vx: nx * (.25 + Math.random() * .5) + (Math.random() - .5) * .3,
+        vy: ny * (.35 + Math.random() * .6) - (.3 + Math.random() * .5) * up, l: 1, d: .016 + Math.random() * .02,
+        r: 9 + Math.random() * 16, g: Math.random() < .12 }); };
+    const rr = (x, y, w, h, r) => { fx.moveTo(x + r, y); fx.arcTo(x + w, y, x + w, y + h, r); fx.arcTo(x + w, y + h, x, y + h, r);
+      fx.arcTo(x, y + h, x, y, r); fx.arcTo(x, y, x + w, y, r); fx.closePath(); };
+    const tick = () => { fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H);
+      fx.save(); fx.beginPath(); fx.rect(0, 0, W, H); rr(pad + 2, pad + 2, W - pad * 2 - 4, H - pad * 2 - 4, R); fx.clip('evenodd');
+      fx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 16; k++) spawn();
+      for (let i = F.length - 1; i >= 0; i--) { const p = F[i]; p.l -= p.d; if (p.l <= 0) { F.splice(i, 1); continue; }
+        p.x += p.vx + Math.sin((p.y + p.l * 40) * .05) * .25; p.y += p.vy; const r = p.r * (.35 + p.l * .75);
+        const col = p.g ? '255,205,140' : (p.l > .6 ? '215,170,255' : '150,70,235');
+        const g = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        g.addColorStop(0, `rgba(${col},${.6 * p.l})`); g.addColorStop(.45, `rgba(${col},${.22 * p.l})`); g.addColorStop(1, `rgba(${col},0)`);
+        fx.fillStyle = g; fx.beginPath(); fx.arc(p.x, p.y, r, 0, 6.283); fx.fill(); }
+      fx.restore(); if (F.length > 900) F.splice(0, F.length - 900);
+      fr = requestAnimationFrame(tick); };
+    cancelAnimationFrame(fr); fr = requestAnimationFrame(tick);
+  }
 }
 }
 </script>
