@@ -278,7 +278,7 @@ if (!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion
   const still = () => root.classList.contains('still');
   const wake = () => { if (!raf && !still()) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   /* surfaces that catch the light */
-  const lamps = [...document.querySelectorAll('.glass:not(.bar button):not(.x):not(.dl-music),.pic,.shots button')].map(el => { const g = document.createElement('span'); g.className = 'glint'; g.setAttribute('aria-hidden', 'true'); el.classList.add('lamp'); el.append(g); return el; });
+  const lamps = [...document.querySelectorAll('.glass:not(.mb):not(.x):not(.dl-music),.pic,.shots button')].map(el => { const g = document.createElement('span'); g.className = 'glint'; g.setAttribute('aria-hidden', 'true'); el.classList.add('lamp'); el.append(g); return el; });
   let near = 0; const shine = () => { near = 0; for (const el of lamps) { const r = el.getBoundingClientRect(), on = r.width && x > r.left - 130 && x < r.right + 130 && y > r.top - 130 && y < r.bottom + 130; el.classList.toggle('near', !!on); if (on) { el.style.setProperty('--mx', (x - r.left).toFixed(0) + 'px'); el.style.setProperty('--my', (y - r.top).toFixed(0) + 'px'); } } };
   const glance = () => { if (!near) near = requestAnimationFrame(shine); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; seen = performance.now(); if (lx < -900) { lx = sx = x; ly = sy = y; }
@@ -290,7 +290,7 @@ if (!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion
   addEventListener('scroll', glance, { passive: true });
   document.addEventListener('pointerleave', () => { seen = 0; x = y = lx = ly = -999; lamps.forEach(el => el.classList.remove('near')); });
   addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || still()) return; R.push({ x: e.clientX, y: e.clientY, l: 1 }); for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283 + Math.random() * .2, v = 90 + Math.random() * 230; spark(e.clientX, e.clientY, Math.cos(a) * v, Math.sin(a) * v - 40, true); } wake(); }, { passive: true });
-  function tick(now) { raf = 0; const s = Math.min(.05, (now - last) / 1000); last = now; c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (still()) return; c.globalCompositeOperation = 'lighter';
+  function tick(now) { raf = 0; const s = Math.min(.05, Math.max(0, now - last) / 1000); last = now; c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (still()) return; c.globalCompositeOperation = 'lighter';
     const awake = seen && now - seen < 6000; lit += ((awake ? 1 : seen ? .55 : 0) - lit) * Math.min(1, s * 4); warm += ((hot ? 1 : 0) - warm) * Math.min(1, s * 7);
     if (seen) { sx += (x - sx) * Math.min(1, s * 11); sy += (y - sy) * Math.min(1, s * 11); }
     const fl = 1 + .05 * Math.sin(now / 170) + .04 * Math.sin(now / 61); if (lit > .01) { put(LAMP, lit, sx, sy, (330 + warm * 40) * fl); if (warm > .01) put(GOLD, warm * lit, sx, sy, 170 * fl); }
@@ -307,6 +307,8 @@ if (!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion
 }
 }
 
+const SK = {"Blue, tier I": "Modrá, stupeň I", "Its horde never marches on a town.": "Jej horda nikdy nevytiahne na mesto.", "Blue, tier II": "Modrá, stupeň II", "Its horde never marches on a town, so you can take your time.": "Jej horda nikdy nevytiahne na mesto, takže sa nemusíš ponáhľať.", "Blue, tier III": "Modrá, stupeň III", "If nobody clears it, there is a 5% chance that its horde marches on the nearest town.": "Ak ju nikto nevyčistí, je 5 % šanca, že jej horda vytiahne na najbližšie mesto.", "Blue, tier IV": "Modrá, stupeň IV", "Red, tier V": "Červená, stupeň V", "If nobody clears it, there is a 15% chance that its horde marches on the nearest town.": "Ak ju nikto nevyčistí, je 15 % šanca, že jej horda vytiahne na najbližšie mesto.", "Purple, rank S": "Fialová, hodnosť S", "Rare. Leave it alone and there is a 50% chance that its horde marches on the nearest town.": "Vzácna. Ak ju necháš tak, je 50 % šanca, že jej horda vytiahne na najbližšie mesto.", "Purple wrapped in red fire, rank SS": "Fialová v červenom ohni, hodnosť SS", "The rarest. Leave it alone and there is a 90% chance that its horde marches on the nearest town.": "Najvzácnejšia. Ak ju necháš tak, je 90 % šanca, že jej horda vytiahne na najbližšie mesto."};
+
 /* ---- v6: bar, language, pop-ups, Breach picker, living painting ---- */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -315,18 +317,20 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const movers = [], still = () => document.documentElement.classList.contains('still');
 
 /* bar */
-const bar = $('.bar'), hero = $('.hero'), mb = $('.bar button');
+const bar = $('.bar'), hero = $('.hero'), mb = $('.bar .mb');
 const shut = () => { bar.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
 mb.addEventListener('click', () => mb.setAttribute('aria-expanded', String(bar.classList.toggle('open'))));
 $$('.bar nav a').forEach(a => a.addEventListener('click', shut));
 if (hero) new IntersectionObserver(e => { const out = !e[0].isIntersecting; bar.classList.toggle('on', out); if (!out) shut(); }, { rootMargin: '-90px 0px 0px' }).observe(hero);
 
-/* patch notes language */
-const lang = l => { document.body.classList.toggle('sk', l === 'sk');
-  $$('.pn-lang button').forEach(b => { const on = b.dataset.l === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
-let saved = null; try { saved = localStorage.getItem('dl.lang'); } catch (e) {}
-if ($('.pn-lang')) lang(saved || (/^sk/i.test(navigator.language) ? 'sk' : 'en'));
-$$('.pn-lang button').forEach(b => b.addEventListener('click', () => { lang(b.dataset.l); try { localStorage.setItem('dl.lang', b.dataset.l); } catch (e) {} }));
+/* language: both texts are in the page, css shows one; the choice is kept for every page */
+const root = document.documentElement, titleEn = document.title;
+const lang = l => { root.classList.toggle('sk', l === 'sk'); root.lang = l; document.title = l === 'sk' ? root.dataset.skTitle : titleEn;
+  for (const k of ['alt', 'aria-label', 'title']) $$(`[data-sk-${k}]`).forEach(el => { if (!el.hasAttribute(`data-en-${k}`)) el.setAttribute(`data-en-${k}`, el.getAttribute(k)); el.setAttribute(k, el.getAttribute(`data-${l}-${k}`)); });
+  $$('[data-l]').forEach(b => { const on = b.dataset.l === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
+lang(root.classList.contains('sk') ? 'sk' : 'en');
+$$('[data-l]').forEach(b => b.addEventListener('click', () => { if (b.dataset.l === root.lang) return; lang(b.dataset.l); try { localStorage.setItem('dl.lang', b.dataset.l); } catch (e) {}
+  if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); document.dispatchEvent(new Event('dl-lang')); }));
 
 /* pop-ups: native dialogs, so Esc and focus work by themselves */
 $$('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('.x')) d.close(); }); });
@@ -339,7 +343,7 @@ if (pnm) {
   if (location.hash === '#patchnotes') open();
 }
 const lb = $('#lb');
-$$('.shots button').forEach(b => b.addEventListener('click', () => { const i = $('img', lb), s = $('img', b); i.src = b.dataset.full; i.alt = s.alt; $('p', lb).textContent = b.parentNode.querySelector('figcaption').textContent; lb.showModal(); }));
+$$('.shots button').forEach(b => b.addEventListener('click', () => { const i = $('img', lb), s = $('img', b); i.src = b.dataset.full; i.alt = s.alt; $('p', lb).innerHTML = b.parentNode.querySelector('figcaption').innerHTML; lb.showModal(); }));
 
 /* Breach picker */
 const br = $('.breach');
@@ -350,10 +354,11 @@ if (br) {
     V: ['red', 'Red, tier V', 'If nobody clears it, there is a 15% chance that its horde marches on the nearest town.'],
     S: ['purple', 'Purple, rank S', 'Rare. Leave it alone and there is a 50% chance that its horde marches on the nearest town.'],
     SS: ['ss', 'Purple wrapped in red fire, rank SS', 'The rarest. Leave it alone and there is a 90% chance that its horde marches on the nearest town.'] };
+  const two = t => `<l-en lang="en">${t}</l-en><l-sk lang="sk">${SK[t]}</l-sk>`;
   const LOOK = { I: [.72, 1, 0, 0], II: [.86, 1, 0, 0], III: [1, 1, 0, 0], IV: [1.15, 1, 0, 0], V: [1.2, 0, 1, 0], S: [1.3, 0, 0, 0], SS: [1.45, 0, 0, 1] };
   const art = window.DLPaint && DLPaint($('.art canvas', br), { scene: 'img/path.webp', region: [.4187, .0213, .5024, .7864], pos: () => [.5, innerWidth <= 860 ? .35 : .5] });
   const look = t => { const [power, blue, red, ss] = LOOK[t]; art && art.set({ power, blue, red, ss }); }; look('I'); if (art) movers.push(art);
-  $$('input', br).forEach(i => i.addEventListener('change', () => { const t = T[i.value]; br.dataset.c = t[0]; $('.tier-out b', br).textContent = t[1]; $('.tier-out p', br).textContent = t[2]; look(i.value); if (art && !still()) art.flare(); }));
+  $$('input', br).forEach(i => i.addEventListener('change', () => { const t = T[i.value]; br.dataset.c = t[0]; $('.tier-out b', br).innerHTML = two(t[1]); $('.tier-out p', br).innerHTML = two(t[2]); look(i.value); if (art && !still()) art.flare(); }));
 }
 
 /* painting and logo at the top */
@@ -364,7 +369,7 @@ if (hero) {
 
 /* scroll: titles form out of smoke, pictures grow out of shards, rows slide in, the hero dives into the Breach */
 if (!calm) {
-  const root = document.documentElement, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); root.classList.add('moves');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); root.classList.add('moves');
   svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; document.body.append(svg);
   const items = []; const add = (el, kind, span) => items.push({ el, kind, span, v: -1, o: -1, t: 0, u: 0 });
   $$('.home main h2, .home .say, body:not(.home) .paper h1').forEach((el, i) => { el.classList.add('forge');
@@ -389,6 +394,8 @@ if (!calm) {
   const go = () => { if (!raf) raf = requestAnimationFrame(step); };
   const settle = () => { for (const it of items) { it.v = 1; it.o = 0; it.el.style.setProperty('--in', 1); it.el.style.setProperty('--gone', 0); it.el.style.filter = ''; } if (hero) { stage.style.transform = col.style.transform = col.style.opacity = logo.style.opacity = ''; } };
   addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); $$('details').forEach(d => d.addEventListener('toggle', go)); go(); document.addEventListener('dl-motion', () => { if (still()) settle(); else go(); });
+  /* a new language melts into place too */
+  document.addEventListener('dl-lang', () => { if (still()) return; for (const it of items) if (it.disp && it.near !== false) it.v = 0; quiet = 0; go(); });
 
   /* the hero sheet counts up once */
   const sheet = $('.sheet'); if (sheet) new IntersectionObserver((e, ob) => { if (!e[0].isIntersecting || still()) return; ob.disconnect();
