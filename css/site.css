@@ -255,7 +255,7 @@ body{isolation:isolate}#air{position:fixed;inset:0;width:100vw;height:100vh;z-in
 .pic b{left:24%;top:-4%;width:9%;height:46%;background:radial-gradient(50% 55% at 50% 50%,rgba(170,120,255,.75),transparent);animation:pillar 3.6s ease-in-out infinite alternate}
 .pic u{left:55%;top:68%;width:40%;height:26%;background:radial-gradient(50% 50% at 45% 55%,rgba(255,90,20,.60),transparent);animation:pillar 2.3s ease-in-out infinite alternate-reverse}
 @keyframes pillar{from{opacity:.15}to{opacity:.95}}
-.moves .shots button img{scale:1.13;translate:0 calc((var(--p,.5) - .5)*-9%);transition:scale .6s}.moves .shots button:hover img{scale:1.2}
+.moves .shots button img{scale:1.13;translate:0 calc((var(--p,.5) - .5)*-9%);transition:scale .6s}.moves .shots button:hover img{scale:1.2}.moves .shots button img[src*=s_menu]{scale:1;translate:none;transform-origin:0 30%}.moves .shots button:hover img[src*=s_menu]{scale:1.05}
 /* tiers: each one already smoulders in its own colour */
 .tiers span{position:relative;transition:border-color .2s,background .3s,box-shadow .3s,transform .2s}.tiers label:hover span{transform:translateY(-3px)}
 .tiers .t-blue{--beam:70,130,255}.tiers .t-red{--beam:255,60,60}.tiers .t-purple,.tiers .t-ss{--beam:150,84,255}
