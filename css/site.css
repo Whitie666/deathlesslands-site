@@ -131,11 +131,11 @@ section{padding-block:clamp(56px,8vw,104px)}
 @media (max-width:760px){.shots figure,.shots figure.big{grid-column:span 6}}
 
 /* build status */
-.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,4vw,52px) clamp(26px,5vw,72px)}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4vw,56px)}
 .status h3{padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid rgba(185,156,242,.42)}
-.status .dim{font-size:16px;margin:0 0 10px}
+.status .dim{font-size:16px;margin:0 0 10px;min-height:3.2em}
 .status li{padding:7px 0;line-height:1.45}
-@media (max-width:860px){.status{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.status{grid-template-columns:minmax(0,1fr)}.status .dim{min-height:0}}
 
 /* news */
 .news li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 28px;padding:20px 0;border-top:1px solid var(--line)}
