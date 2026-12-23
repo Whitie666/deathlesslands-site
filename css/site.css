@@ -1,6 +1,6 @@
 /* Deathless Lands website v6, "Quiet glass": the look of the game's own main menu. */
-@font-face{font-family:Royal;font-weight:400;font-display:swap;src:url(../fonts/DeathlessRoyal-Regular.woff2) format("woff2")}
-@font-face{font-family:Royal;font-weight:700;font-display:swap;src:url(../fonts/DeathlessRoyal-Bold.woff2) format("woff2")}
+@font-face{font-family:Royal;font-weight:400;font-display:swap;src:url(../fonts/DeathlessRoyal-Regular.woff2?v=4754f1ca) format("woff2")}
+@font-face{font-family:Royal;font-weight:700;font-display:swap;src:url(../fonts/DeathlessRoyal-Bold.woff2?v=10fcd0de) format("woff2")}
 @font-face{font-family:Txt;font-weight:400;font-display:swap;src:url(../fonts/DeathlessText-Regular.woff2) format("woff2")}
 @font-face{font-family:Txt;font-weight:400;font-style:italic;font-display:swap;src:url(../fonts/DeathlessText-Italic.woff2) format("woff2")}
 @font-face{font-family:Txt;font-weight:700;font-display:swap;src:url(../fonts/DeathlessText-Bold.woff2) format("woff2")}
@@ -277,6 +277,31 @@ body{isolation:isolate}#air{position:fixed;inset:0;width:100vw;height:100vh;z-in
 .lamp>.glint::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:radial-gradient(260px circle at var(--mx,-500px) var(--my,-500px),#ffe3b0,rgba(190,130,255,.9) 45%,transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .lamp.near>.glint{opacity:1}
 @media (max-height:880px) and (min-width:701px){.entries{display:grid;grid-template-columns:1fr 1fr}.menu h1 img{width:clamp(260px,30vw,440px)}}
+/* Title font "number 3" (picked 22 Dec, changed New Rocker). build.py adds this file when the new font is switched on.
+   Real lower case, narrower and taller than the old one: sizes go up a little, letter-spacing stays under .04em. */
+@font-face{font-family:RoyalS;font-weight:400 700;font-display:swap;src:url(../fonts/DeathlessRoyal-Small.woff2?v=30248ce6) format("woff2")} /* a little more air, for 14 to 26 px */
+h3,.patch b,.join ol li::before,.credits h2,.paper h3{font-family:RoyalS,Royal,Georgia,serif}
+.region h3{font-family:Royal,Georgia,serif}
+h1,h2{line-height:1.2}h3,.say,.patch b{line-height:1.24}
+h2{font-size:clamp(32px,3.9vw,50px)}
+h3{font-size:23px}
+.say{font-size:clamp(30px,3vw,42px)}
+.patch b{font-size:25px}
+/* the Breach ranks sit beside Roman numerals: title font, small cut */
+.tiers span,.tier-out b{font-family:RoyalS,Royal,Georgia,serif}.tiers span{font-size:21px}.tier-out b{font-size:23px}
+.region h3{font-size:29px}
+.credits h2{font-size:24px}
+.paper h1{font-size:clamp(34px,4.3vw,50px)}
+.paper h2{font-size:28px}
+.paper h3{font-size:21px}
+.moves main h3{letter-spacing:calc((1 - var(--in))*.04em)}
+/* the melting titles are painted inside their own box: room for the tall accents and the long tails */
+.moves .forge{padding:.13em .13em .13em .08em;margin-inline:-.08em -.13em}
+.moves main h2.forge{margin-block:-.13em}
+.moves .two h2.forge{margin-bottom:calc(20px - .13em)}
+.moves .credits h2.forge{margin-bottom:calc(12px - .13em)}
+.moves .say.forge{margin-block:calc(14px - .13em) calc(8px - .13em)}
+.moves .paper h1.forge{margin-block:-.13em .27em}
 
 html.dl-cursor,html.dl-cursor body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3cf'/%3E%3Cstop offset='.45' stop-color='%23e8c77a'/%3E%3Cstop offset='1' stop-color='%238a6024'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0dcff'/%3E%3Cstop offset='.5' stop-color='%23a35cff'/%3E%3Cstop offset='1' stop-color='%233d1a5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L24 13 L15 15.5 L12.5 25 Z' fill='url%28%23g%29' stroke='%231a0f05' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M6.5 6.5 L17.5 12.6 L13 13.8 L11.8 18.6 Z' fill='url%28%23v%29'/%3E%3C/svg%3E") 3 3,auto}
 html.dl-cursor a,html.dl-cursor button,html.dl-cursor [role=button],html.dl-cursor summary{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3cf'/%3E%3Cstop offset='.45' stop-color='%23e8c77a'/%3E%3Cstop offset='1' stop-color='%238a6024'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0dcff'/%3E%3Cstop offset='.5' stop-color='%23ff9be0'/%3E%3Cstop offset='1' stop-color='%233d1a5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L24 13 L15 15.5 L12.5 25 Z' fill='url%28%23g%29' stroke='%231a0f05' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M6.5 6.5 L17.5 12.6 L13 13.8 L11.8 18.6 Z' fill='url%28%23v%29'/%3E%3C/svg%3E") 3 3,pointer}
