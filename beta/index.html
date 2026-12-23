@@ -16,6 +16,8 @@ img{width:220px;max-width:80%;height:auto}
 h1{font:30px/1.2 R,serif;margin:14px 0 6px;color:#f1d69a}
 input,button{width:100%;margin-top:12px;padding:13px 14px;border-radius:11px;font:inherit;border:1px solid rgba(178,140,255,.45)}
 input{background:#0b0816;color:#fff}
+#files a{display:block;margin-top:12px;padding:13px 14px;border-radius:11px;text-decoration:none;border:1px solid rgba(178,140,255,.45);color:#fff;background:linear-gradient(#7a4fd0,#4d2c93)}
+[hidden]{display:none}
 button{background:linear-gradient(#7a4fd0,#4d2c93);color:#fff;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}
 #msg{min-height:1.6em;margin:12px 0 0;color:#ffb4a8}
@@ -29,28 +31,29 @@ small{display:block;margin-top:14px;color:#b7aed0}
 <p>Invited testers only. Enter the password you were given.<br><span lang="sk">Len pre pozvaných testerov. Zadaj heslo, ktoré si dostal.</span></p>
 <form id="f">
 <input id="p" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password / Heslo" aria-label="Password" required>
-<button name="f" value="setup">Download the launcher / Stiahnuť launcher</button>
-<button name="f" value="handbook">New player handbook (PDF, English) / Príručka</button>
+<button id="b">Open / Otvoriť</button>
 </form>
+<div id="files" hidden></div>
 <p id="msg" role="status"></p>
-<small>Windows only. If Windows warns about an unknown publisher, choose "More info", then "Run anyway". Please don't pass the file or password on.</small>
+<small>Windows only. If Windows warns about an unknown publisher, choose "More info", then "Run anyway". Please don't pass the files or password on.</small>
 </main>
 <script>
-var FILES={setup:['setup.dat','DeathlessLands Setup.exe','application/octet-stream'],handbook:['handbook.dat','DeathlessLands_Handbook.pdf','application/pdf']};
-var f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('msg');
+var FILES=[['setup.dat','DeathlessLands Setup.exe','application/octet-stream','Download the launcher / Stiahnuť launcher'],['handbook.dat','DeathlessLands_Handbook.pdf','application/pdf','New player handbook (PDF, English) / Príručka']];
+var f=document.getElementById('f'),p=document.getElementById('p'),b=document.getElementById('b'),m=document.getElementById('msg'),list=document.getElementById('files');
+async function open1(x,pw){
+  var r=await fetch(x[0],{cache:'no-store'});if(!r.ok)throw new Error('net');
+  var d=new Uint8Array(await r.arrayBuffer());
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  var key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28));
+}
 f.addEventListener('submit',async function(e){
-  e.preventDefault();var x=FILES[(e.submitter||{}).value]||FILES.setup,btns=f.querySelectorAll('button');btns.forEach(function(b){b.disabled=true});m.textContent='Unlocking…';
+  e.preventDefault();b.disabled=true;m.textContent='Opening…';
   try{
-    var r=await fetch(x[0],{cache:'no-store'});if(!r.ok)throw new Error('net');
-    var d=new Uint8Array(await r.arrayBuffer());
-    var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
-    var key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    var out=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28));
-    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:x[2]}));
-    a.download=x[1];document.body.appendChild(a);a.click();a.remove();
-    m.textContent='Download started.';
-  }catch(err){m.textContent=err.name==='OperationError'?'Wrong password. / Nesprávne heslo.':'Download failed, try again.';}
-  btns.forEach(function(b){b.disabled=false});
+    var pw=p.value.trim().toLowerCase(),out=await Promise.all(FILES.map(function(x){return open1(x,pw)}));
+    FILES.forEach(function(x,i){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out[i]],{type:x[2]}));a.download=x[1];a.textContent=x[3];list.appendChild(a)});
+    f.hidden=true;list.hidden=false;m.textContent='';
+  }catch(err){m.textContent=err.name==='OperationError'?'Wrong password. / Nesprávne heslo.':'Loading failed, try again.';b.disabled=false;}
 });
 </script>
 </body>
