@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Closed beta | Deathless Lands</title>
+<link rel="icon" type="image/png" href="../img/icon.png">
+<style>
+@font-face{font-family:R;src:url(../fonts/DeathlessRoyal-Bold.woff2) format("woff2")}
+@font-face{font-family:T;src:url(../fonts/DeathlessText-Regular.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;color:#e9e3f5;font:17px/1.55 T,system-ui,sans-serif;background:#0c0915 url(../img/menu_bg.webp) center/cover fixed}
+main{width:min(440px,100%);padding:30px 26px;text-align:center;background:rgba(16,11,30,.82);border:1px solid rgba(178,140,255,.35);border-radius:18px;backdrop-filter:blur(10px);box-shadow:0 20px 60px #0009}
+img{width:220px;max-width:80%;height:auto}
+h1{font:30px/1.2 R,serif;margin:14px 0 6px;color:#f1d69a}
+input,button{width:100%;margin-top:12px;padding:13px 14px;border-radius:11px;font:inherit;border:1px solid rgba(178,140,255,.45)}
+input{background:#0b0816;color:#fff}
+button{background:linear-gradient(#7a4fd0,#4d2c93);color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#msg{min-height:1.6em;margin:12px 0 0;color:#ffb4a8}
+small{display:block;margin-top:14px;color:#b7aed0}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html"><img src="../img/logo.webp" alt="Deathless Lands"></a>
+<h1>Closed beta</h1>
+<p>Invited testers only. Enter the password you were given.<br><span lang="sk">Len pre pozvaných testerov. Zadaj heslo, ktoré si dostal.</span></p>
+<form id="f">
+<input id="p" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password / Heslo" aria-label="Password" required>
+<button name="f" value="setup">Download the launcher / Stiahnuť launcher</button>
+<button name="f" value="handbook">New player handbook (PDF, English) / Príručka</button>
+</form>
+<p id="msg" role="status"></p>
+<small>Windows only. If Windows warns about an unknown publisher, choose "More info", then "Run anyway". Please don't pass the file or password on.</small>
+</main>
+<script>
+var FILES={setup:['setup.dat','DeathlessLands Setup.exe','application/octet-stream'],handbook:['handbook.dat','DeathlessLands_Handbook.pdf','application/pdf']};
+var f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('msg');
+f.addEventListener('submit',async function(e){
+  e.preventDefault();var x=FILES[(e.submitter||{}).value]||FILES.setup,btns=f.querySelectorAll('button');btns.forEach(function(b){b.disabled=true});m.textContent='Unlocking…';
+  try{
+    var r=await fetch(x[0],{cache:'no-store'});if(!r.ok)throw new Error('net');
+    var d=new Uint8Array(await r.arrayBuffer());
+    var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    var out=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28));
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:x[2]}));
+    a.download=x[1];document.body.appendChild(a);a.click();a.remove();
+    m.textContent='Download started.';
+  }catch(err){m.textContent=err.name==='OperationError'?'Wrong password. / Nesprávne heslo.':'Download failed, try again.';}
+  btns.forEach(function(b){b.disabled=false});
+});
+</script>
+</body>
+</html>
