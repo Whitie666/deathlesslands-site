@@ -418,3 +418,72 @@ if (!calm) {
     b.addEventListener('click', () => { const on = still(); set(on); try { localStorage.setItem('dl-motion', on ? 'on' : 'off'); } catch (e) {} }); }
 }
 }
+
+/* ---- live: is the beta server open, and how far is the big patch. Both come from Whitie's own small Cloudflare pages. ---- */
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sk = () => document.documentElement.classList.contains('sk'), t = (en, slovak) => sk() ? slovak : en;
+const get = url => fetch(url, { signal: AbortSignal.timeout(12000) }).then(r => { if (!r.ok) throw 0; return r.json(); });
+const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+
+/* beta server */
+const pills = $$('.srv');
+let server = null;
+const drawServer = () => pills.forEach(p => {
+  p.dataset.s = !server ? '' : server.open ? 'open' : 'closed';
+  put($('b', p), !server ? t('Beta server', 'Beta server') : server.open ? t('Beta server is open', 'Beta server je otvorený') : t('Beta server is closed', 'Beta server je zatvorený'));
+  const n = server?.players || 0;
+  put($('span', p), !server ? t('Its status can’t be loaded right now', 'Stav sa práve nedá načítať') : t(n + (n === 1 ? ' player' : ' players') + ' online right now', 'Práve online: ' + n + (n === 1 ? ' hráč' : n > 1 && n < 5 ? ' hráči' : ' hráčov')));
+  p.hidden = false;
+});
+const askServer = async () => { if (document.hidden) return; try { server = await get('https://dl-status.finol258.workers.dev/api/public'); } catch (e) { server = null; } drawServer(); };
+if (pills.length) { askServer(); setInterval(askServer, 45000); }
+
+/* the big patch: the plan (what each bar means) is the same file that the private build page uses */
+const box = $('#progress');
+if (box) {
+  let plan = null, data = null, skew = 0, near = false, busy = false, failed = false;
+  const tr = s => sk() ? plan.slovak(s) : s, pct = p => Math.floor(100 * p) + '%';
+  const clock = ms => new Date(ms).toLocaleString(sk() ? 'sk-SK' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const span = ms => { const m = Math.max(1, Math.round(ms / 6e4)), h = Math.floor(m / 60); return h ? h + ' h ' + m % 60 + ' min' : m + ' min'; };
+  const fill = (b, p, s) => { b.className = 'pbar ' + s; b.firstElementChild.style.width = 100 * p + '%'; };
+  const bar = () => make('div', 'pbar', make('b'));
+  const rows = (el, list, build, each) => { if (el.children.length !== list.length) el.replaceChildren(...list.map(build)); list.forEach((x, i) => each(el.children[i], x)); };
+  const state = s => s === 'done' ? t('Done', 'Hotové') : s === 'look' ? t('Being fixed', 'Opravuje sa') : null;
+  const draw = () => {
+    const live = $('.prog-live', box);
+    if (!plan || !data?.now) { if (failed) put(live, t('The live numbers can’t be loaded right now. This page keeps trying.', 'Živé čísla sa práve nedajú načítať. Stránka to skúša znova.')); return; }
+    const now = Date.now() + skew, age = now - data.at, fresh = age < 18e4, w = plan.work(data.now, fresh ? now : data.at), total = Math.floor(w.total);
+    live.dataset.s = fresh ? 'on' : '';
+    put(live, fresh ? t('Live, straight from the PC that builds the game', 'Naživo, priamo z počítača, ktorý hru zostavuje') : t('Nothing new for ' + span(age) + '. These are the last numbers', 'Už ' + span(age) + ' nič nové. Toto sú posledné čísla'));
+    put($('.prog-pct', box), total + '%');
+    const all = $('.prog-all', box), run = w.steps.filter(s => s.s === 'run' && s.log).at(-1), open = w.stages.find(s => s.s === 'wait' || s.s === 'part'), broken = w.steps.filter(s => s.s === 'look');
+    fill(all, w.total / 100, run && fresh ? 'run' : ''); all.setAttribute('aria-valuenow', total);
+    put($('.prog-now', box), run ? t('Right now: ', 'Práve teraz: ') + [tr(run.say || run.n), run.note && tr(run.note)].filter(Boolean).join(', ') : broken.length ? t('Being fixed: ', 'Opravuje sa: ') + broken.map(s => tr(s.n)).join(', ') : open ? t('Next: ', 'Nasleduje: ') + tr(open.n) : t('Everything is built', 'Všetko je zostavené'));
+    rows($('.prog-stages', box), w.stages, () => make('li', '', make('h3'), bar(), make('span', 'n'), make('ul')), (li, s) => {
+      li.className = s.s; const [h, b, n, ul] = li.children;
+      put(h, tr(s.n)); fill(b, s.p, s.s); put(n, s.s === 'done' ? t('Done', 'Hotové') : s.gate ? '' : pct(s.p));
+      const parts = s.fixed || s.gate ? [['', tr(s.fixed || s.pub || s.gate)]] : s.steps.map(x => [x.s, tr(x.n) + (x.s === 'look' ? ', ' + state('look').toLowerCase() : x.note && (x.s === 'run' || x.s === 'part') ? ', ' + tr(x.note) : '')]);
+      rows(ul, parts, () => make('li'), (e, [c, text]) => { e.className = c; put(e, text); });
+    });
+    put($('.prog-count', box), t(w.feats.filter(f => f.s === 'done').length + ' of ' + w.feats.length + ' are built and tested. A bar is full once the part is in the game and every automatic test has passed.',
+      'Zostavených a otestovaných je ' + w.feats.filter(f => f.s === 'done').length + ' z ' + w.feats.length + '. Pásik je plný, keď je časť v hre a prešli všetky automatické testy.'));
+    rows($('.prog-feats', box), w.feats, () => make('div', '', make('h3'), make('span', 'n'), bar(), make('p')), (e, f) => {
+      e.className = f.s; const [h, n, b, p] = e.children; put(h, tr(f.n)); put(n, f.s === 'done' ? t('Done', 'Hotové') : pct(f.p)); fill(b, f.p, f.s); put(p, tr(f.what) + (f.s === 'done' ? '' : '. ' + tr(f.note)[0].toUpperCase() + tr(f.note).slice(1)));
+    });
+    rows($('.prog-worlds', box), plan.WORLDS, () => make('div', '', make('h3'), make('p'), make('p')), (e, [n, boss, enemy]) => { const [h, a, b] = e.children; put(h, n); put(a, tr(boss)); put(b, t('Enemy: ', 'Nepriateľ: ') + enemy); });
+    rows($('.prog-log', box), plan.happened(w, data.now).slice(0, 20), () => make('li', '', make('span', 'when'), make('div')), (e, [ms, kind, what]) => { put(e.children[0], clock(ms));
+      put(e.children[1], kind === 'tests' ? t(what[0] + ' of ' + what[1] + ' automatic tests passed', 'Prešlo ' + what[0] + ' z ' + what[1] + ' automatických testov') : kind === 'done' ? t('Finished: ', 'Hotové: ') + tr(what) : t('New work on: ', 'Nová práca: ') + tr(what)); });
+    box.classList.add('ready');
+  };
+  const load = async () => {
+    if (!near || busy || document.hidden) return; busy = true;
+    try { plan ||= await import('https://dl-build.finol258.workers.dev/plan.js'); data = await get('https://dl-build.finol258.workers.dev/api/public'); skew = data.time - Date.now(); failed = false; } catch (e) { failed = true; }
+    busy = false; draw();
+  };
+  new IntersectionObserver(e => { near = e[0].isIntersecting; load(); }, { rootMargin: '900px' }).observe(box);
+  setInterval(load, 20000); document.addEventListener('visibilitychange', load); document.addEventListener('dl-lang', draw);
+}
+document.addEventListener('visibilitychange', askServer); document.addEventListener('dl-lang', () => { if (pills.length && !pills[0].hidden) drawServer(); });
+}
