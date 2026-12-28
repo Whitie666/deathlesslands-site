@@ -442,12 +442,13 @@ if (pills.length) { askServer(); setInterval(askServer, 45000); }
 
 /* the big patch: the plan (what each bar means) is the same file that the private build page uses */
 const box = $('#progress');
+if (!box && location.hash === '#progress') location.replace('progress.html');   // links from before it had its own page
 if (box) {
   let plan = null, data = null, skew = 0, near = false, busy = false, failed = false;
   const tr = s => sk() ? plan.slovak(s) : s, pct = p => Math.floor(100 * p) + '%';
   const clock = ms => new Date(ms).toLocaleString(sk() ? 'sk-SK' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const span = ms => { const m = Math.max(1, Math.round(ms / 6e4)), h = Math.floor(m / 60); return h ? h + ' h ' + m % 60 + ' min' : m + ' min'; };
-  const fill = (b, p, s) => { b.className = 'pbar ' + s; b.firstElementChild.style.width = 100 * p + '%'; };
+  const fill = (b, p, s) => { b.classList.remove('run', 'done', 'look', 'part', 'wait'); if (s) b.classList.add(s); b.firstElementChild.style.width = 100 * p + '%'; };
   const bar = () => make('div', 'pbar', make('b'));
   const rows = (el, list, build, each) => { if (el.children.length !== list.length) el.replaceChildren(...list.map(build)); list.forEach((x, i) => each(el.children[i], x)); };
   const state = s => s === 'done' ? t('Done', 'Hotové') : s === 'look' ? t('Being fixed', 'Opravuje sa') : null;
