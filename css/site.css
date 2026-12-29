@@ -123,6 +123,8 @@ section{padding-block:clamp(56px,8vw,104px)}
 @media (max-width:760px){.region{grid-template-columns:minmax(0,1fr)}}
 
 /* screenshots */
+.trailer{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#06070a;border:1px solid var(--line);border-radius:14px}
+#trailer .sec-head{margin-bottom:24px}
 .shots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px}
 .shots figure{margin:0;grid-column:span 2}.shots figure.big{grid-column:span 3}
 .shots button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;cursor:zoom-in}

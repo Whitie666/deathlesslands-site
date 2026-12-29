@@ -418,6 +418,16 @@ if (!calm) {
     b.addEventListener('click', () => { const on = still(); set(on); try { localStorage.setItem('dl-motion', on ? 'on' : 'off'); } catch (e) {} }); }
 }
 }
+{
+/* the site's own music is silent while the trailer plays, and comes back after it */
+const v = document.querySelector('video.trailer'), m = document.getElementById('dl-audio');
+if (v && m) { let back = false;
+  const hush = () => { if (!m.paused) { back = true; m.pause(); } };
+  v.addEventListener('play', hush);
+  m.addEventListener('playing', () => { if (!v.paused && !v.ended) hush(); });
+  const on = () => { if (back && !v.seeking) { back = false; m.play().catch(() => {}); } };
+  v.addEventListener('pause', on); v.addEventListener('ended', on); }
+}
 
 /* ---- live: is the beta server open, and how far is the big patch. Both come from Whitie's own small Cloudflare pages. ---- */
 {
